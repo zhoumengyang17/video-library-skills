@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Video Library Skills — 7 Agent Skills for local film and video library hygiene: metadata audit, subtitles, naming, specs, offline HTML catalog, collection reconciliation.">
+<title>视频库整理技能集 · Video Library Skills</title>
+<style>
+:root{
+  --bg:#ffffff; --bg-2:#f8f9fa; --panel:#ffffff; --panel-solid:#ffffff;
+  --text:#202124; --muted:#5f6368; --line:#dadce0;
+  --accent:#1a73e8; --accent-2:#188038; --accent-3:#7627bb; --warm:#b06000;
+  --code-bg:#f8f9fa; --surface-tint:#f1f3f4;
+  --shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+}
+html[data-theme="dark"]{
+  --bg:#202124; --bg-2:#292a2d; --panel:#292a2d; --panel-solid:#303134;
+  --text:#e8eaed; --muted:#9aa0a6; --line:#3c4043;
+  --accent:#8ab4f8; --accent-2:#81c995; --accent-3:#c58af9; --warm:#fdd663;
+  --code-bg:#303134; --surface-tint:#3c4043;
+  --shadow:0 1px 2px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); background:var(--bg); min-height:100vh; line-height:1.65;
+  font-family:"Google Sans","Google Sans Text","Product Sans","Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:min(1120px,92vw); margin:0 auto}
+header{
+  position:sticky; top:0; z-index:10; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:var(--bg); background:color-mix(in srgb,var(--bg) 88%,transparent); border-bottom:1px solid var(--line);
+}
+.nav{display:flex; align-items:center; gap:24px; padding:12px 0}
+.brand{display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; letter-spacing:-.01em; color:var(--text)}
+.brand .mark{width:28px; height:28px; border-radius:8px; background:var(--accent); display:grid; place-items:center; color:#fff; font-size:12px}
+.nav .links{display:flex; gap:22px; margin-left:auto; flex-wrap:wrap}
+.nav .links a{color:var(--muted); font-size:14px; font-weight:500}
+.nav .links a:hover{color:var(--text); text-decoration:none}
+.theme-btn{
+  border:1px solid var(--line); background:transparent; color:var(--text); border-radius:999px;
+  padding:6px 14px; cursor:pointer; font-size:13px; font-weight:500; font-family:inherit;
+}
+.theme-btn:hover{background:var(--surface-tint)}
+main{padding:52px 0 64px}
+.hero{display:grid; grid-template-columns:1.05fr .95fr; gap:42px; align-items:center}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; background:color-mix(in srgb,var(--accent) 12%,transparent); color:var(--accent); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:500; letter-spacing:.02em}
+h1{font-size:clamp(34px,5vw,54px); line-height:1.14; margin:18px 0 12px; letter-spacing:-.025em; font-weight:700}
+h1 small{display:block; font-size:clamp(17px,2vw,22px); font-weight:400; color:var(--muted); letter-spacing:-.005em; margin-top:10px}
+.lead{color:var(--muted); font-size:17px; max-width:58ch; margin:12px 0 26px}
+.cta{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.btn{display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px; font-weight:500; font-size:14px; border:1px solid var(--line); color:var(--accent); background:transparent; font-family:inherit}
+.btn.primary{background:var(--accent); color:#fff; border-color:transparent}
+.btn:hover{text-decoration:none; background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.btn.primary:hover{background:#1765cc}
+.hero-card{border:1px solid var(--line); border-radius:24px; overflow:hidden; background:var(--panel); box-shadow:var(--shadow); padding:8px}
+.hero-card img{display:block; width:100%; height:auto; border-radius:17px}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:34px 0 0}
+.stat{border:1px solid var(--line); border-radius:16px; padding:16px 18px; background:var(--panel)}
+.stat b{display:block; font-size:24px; font-weight:600; letter-spacing:-.02em}
+.stat span{font-size:12.5px; color:var(--muted)}
+section{padding-top:64px}
+.sec-head{display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px}
+h2{font-size:clamp(24px,3vw,32px); margin:0; letter-spacing:-.015em; font-weight:600}
+.sec-head p{color:var(--muted); margin:4px 0 0; font-size:14.5px}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.card{border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:22px; transition:box-shadow .18s ease,border-color .18s ease}
+.card:hover{box-shadow:var(--shadow); border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.card .num{display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:24px; padding:0 8px; border-radius:999px; background:color-mix(in srgb,var(--accent) 12%,transparent); font-size:12px; font-weight:600; color:var(--accent); letter-spacing:.02em; font-family:"Cascadia Mono",Consolas,monospace}
+.card h3{margin:12px 0 6px; font-family:"Cascadia Mono","Roboto Mono",Consolas,monospace; font-size:15px; font-weight:700; word-break:break-word; letter-spacing:-.01em}
+.card p{margin:0; color:var(--muted); font-size:14.5px}
+.card .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px}
+.tag{font-size:11.5px; color:var(--muted); background:var(--surface-tint); border-radius:999px; padding:3px 9px}
+.panel{border:1px solid var(--line); border-radius:18px; background:var(--panel); padding:24px}
+.cols{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+pre{margin:10px 0 0; padding:16px 17px; border-radius:12px; border:1px solid var(--line); background:var(--code-bg); overflow:auto; font:13px/1.65 "Cascadia Mono",Consolas,"SFMono-Regular",monospace; color:var(--text)}
+code.inline{font-family:"Cascadia Mono",Consolas,monospace; font-size:.92em; background:var(--code-bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px}
+table{width:100%; border-collapse:collapse; margin-top:12px; font-size:14px}
+th,td{text-align:left; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+th{color:var(--muted); font-weight:500; font-size:13px}
+td code{font-family:"Cascadia Mono",Consolas,monospace; font-size:13px; color:var(--accent)}
+footer{margin-top:64px; border-top:1px solid var(--line); padding:24px 0 36px; color:var(--muted); font-size:13px}
+.footer-row{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .nav .links{display:none}
+  .grid{grid-template-columns:1fr}
+  main{padding-top:32px}
+  .card{padding:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark">▶</span> Video Library Skills</a>
+    <nav class="links" aria-label="主导航">
+      <a href="#skills">技能一览</a>
+      <a href="#start">快速开始</a>
+      <a href="#env">环境变量</a>
+      <a href="#quality">测试与生态</a>
+      <a href="https://github.com/zhoumengyang17/video-library-skills" rel="noopener">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" type="button" id="themeToggle" aria-label="切换深浅色主题">☀ 浅色</button>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Agent Skills · Local &amp; Offline</span>
+      <h1>视频库整理技能集<small>7 skills for local film &amp; video library hygiene</small></h1>
+      <p class="lead">从全库体检、容器元数据审计、字幕整理、命名规范化，到规格报告、单文件离线 HTML 检索目录与片库差异对账。渐进式加载、只读优先、先 dry-run 后执行，全程本地运行。</p>
+      <div class="cta">
+        <a class="btn primary" href="#start">查看快速开始</a>
+        <a class="btn" href="https://github.com/zhoumengyang17/video-library-skills" rel="noopener">GitHub 仓库 ↗</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="assets/skills-overview.png" alt="Video Library Skills 七个技能总览" width="1600" height="900">
+    </div>
+  </div>
+
+  <div class="stats" aria-label="项目数据">
+    <div class="stat"><b>7</b><span>可独立安装的 Agent Skills</span></div>
+    <div class="stat"><b>100%</b><span>本地运行 · 核心流程离线可用</span></div>
+    <div class="stat"><b>Lossless</b><span>流复制重封装，不重编码</span></div>
+    <div class="stat"><b>MIT</b><span>开源许可 · 中英双语文档</span></div>
+  </div>
+
+  <section id="skills">
+    <div class="sec-head">
+      <div>
+        <h2>技能一览</h2>
+        <p>每个技能均为独立目录：SKILL.md + references/ + scripts/，符合开放 Agent Skills 规范。</p>
+      </div>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <span class="num">01</span>
+        <h3>video-library-hygiene</h3>
+        <p>总纲：全库枚举 → ffprobe → 复查 → 广告清理 → 非视频查验 → 整理 → 命名 → 台账交付。</p>
+        <div class="tags"><span class="tag">umbrella workflow</span><span class="tag">ledger</span></div>
+      </article>
+      <article class="card">
+        <span class="num">02</span>
+        <h3>video-container-metadata-audit</h3>
+        <p>封装层元数据审计：容器标签、轨道标题、章节、附件、内嵌封面，输出可筛选源数据总表。</p>
+        <div class="tags"><span class="tag">ffprobe</span><span class="tag">xlsx</span></div>
+      </article>
+      <article class="card">
+        <span class="num">03</span>
+        <h3>subtitle-library-hygiene</h3>
+        <p>外挂字幕检索与体检：编码、语言、条数、时间轴、归属核对，并按正片与语言变体规范命名。</p>
+        <div class="tags"><span class="tag">encoding</span><span class="tag">timing</span></div>
+      </article>
+      <article class="card">
+        <span class="num">04</span>
+        <h3>video-naming-normalization</h3>
+        <p>剥离分辨率、码深、来源、编码、音频、发布组等技术段，统一影视命名规范，可回滚。</p>
+        <div class="tags"><span class="tag">dry-run</span><span class="tag">rollback-friendly</span></div>
+      </article>
+      <article class="card">
+        <span class="num">05</span>
+        <h3>video-spec-report</h3>
+        <p>读取编码、分辨率、码率、帧数、HDR/色彩、音轨、字幕、章节与附件，生成结构化 txt 规格报告。</p>
+        <div class="tags"><span class="tag">mkvmerge -J</span><span class="tag">txt</span></div>
+      </article>
+      <article class="card">
+        <span class="num">06</span>
+        <h3>media-library-catalog</h3>
+        <p>将本地媒体库扫描成单文件离线 HTML 检索目录，可按类别/制片公司筛选并直接定位影片文件。</p>
+        <div class="tags"><span class="tag">offline HTML</span><span class="tag">search</span></div>
+      </article>
+      <article class="card">
+        <span class="num">07</span>
+        <h3>collection-reconciliation</h3>
+        <p>两个片库/来源清单的只读差异对账：标准化片名、折叠同片多版本，找出对方有而本地缺的影片。</p>
+        <div class="tags"><span class="tag">read-only</span><span class="tag">diff</span></div>
+      </article>
+      <article class="card">
+        <span class="num">↗</span>
+        <h3>documentation</h3>
+        <p>完整工作流、参考细则与脚本说明见各技能 SKILL.md 与仓库 README（中英双语）。</p>
+        <div class="tags"><span class="tag">zh-CN</span><span class="tag">English</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="sec-head">
+      <div>
+        <h2>快速开始</h2>
+        <p>Claude Code 插件市场安装，或手动复制到 Agent Skills 目录。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="panel">
+        <strong>Claude Code（推荐）</strong>
+        <pre>/plugin marketplace add zhoumengyang17/video-library-skills
+/plugin install video-library-skills@video-library-skills</pre>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">安装后在对话中直接描述任务，例如「整理我的影视库」「列出所有视频的元数据」。</p>
+      </div>
+      <div class="panel">
+        <strong>手动安装（任意兼容客户端）</strong>
+        <pre>git clone https://github.com/zhoumengyang17/video-library-skills.git
+mkdir -p ~/.claude/skills
+cp -r video-library-skills/skills/* ~/.claude/skills/</pre>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">目录名需与 <code class="inline">SKILL.md</code> 中的 <code class="inline">name</code> 保持一致。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="env">
+    <div class="sec-head">
+      <div>
+        <h2>可移植路径与环境变量</h2>
+        <p>参考脚本不写死任何片库路径或单机工具路径，换设备也能直接运行。</p>
+      </div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>环境变量</th><th>是否必需</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>VIDEO_LIBRARY_ROOT</code></td><td>是（片库流程）</td><td>待处理视频库的根目录</td></tr>
+          <tr><td><code>VIDEO_LIBRARY_BACKUP_ROOT</code></td><td>可选</td><td>只读备份根目录，用于交叉核对文件是否存在</td></tr>
+          <tr><td><code>VIDEO_CLEAN_STAGING</code></td><td>跨盘重封装时</td><td>另一块盘上的暂存目录（如 <code>D:\VS_clean_staging</code>）</td></tr>
+          <tr><td><code>FFMPEG_PATH</code> / <code>FFPROBE_PATH</code></td><td>可选</td><td>手动指定 ffmpeg / ffprobe 可执行文件；否则自动探测 PATH、常见目录与 WinGet</td></tr>
+          <tr><td><code>MKVMERGE_PATH</code> / <code>MKVEXTRACT_PATH</code> / <code>MKVPROPEDIT_PATH</code></td><td>可选</td><td>手动指定 MKVToolNix 可执行文件</td></tr>
+        </tbody>
+      </table>
+      <pre># PowerShell
+$env:VIDEO_LIBRARY_ROOT = 'D:\VideoLibrary'
+$env:VIDEO_LIBRARY_BACKUP_ROOT = 'D:\VideoLibrary_Backup'
+python .\skills\video-library-hygiene\scripts\enumerate_v5.py
+
+# bash
+export VIDEO_LIBRARY_ROOT=/media/library
+python skills/video-library-hygiene/scripts/enumerate_v5.py</pre>
+    </div>
+  </section>
+
+  <section id="quality">
+    <div class="sec-head">
+      <div>
+        <h2>测试与生态</h2>
+        <p>CI 覆盖 Linux 与 Windows，外部工具缺失时冒烟测试自动跳过。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="panel">
+        <strong>测试命令</strong>
+        <pre>python -m unittest discover -s skills/video-container-metadata-audit/tests -v
+python -m unittest discover -s tests -v</pre>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">仓库级检查包含技能 frontmatter 一致性、Python 语法、个人路径泄露扫描、PowerShell UTF-8 BOM、<code class="inline">_env.py</code> 行为及资源/链接有效性。</p>
+      </div>
+      <div class="panel">
+        <strong>参与贡献</strong>
+        <p style="color:var(--muted);font-size:14px;margin:10px 0 0">欢迎提交新的审计模式、可移植性修复和双语文档改进。请先阅读贡献指南与行为准则，安全问题请通过 GitHub Security Advisories 私下报告。</p>
+        <div class="cta" style="margin-top:16px">
+          <a class="btn" href="https://github.com/zhoumengyang17/video-library-skills/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING ↗</a>
+          <a class="btn" href="https://github.com/zhoumengyang17/video-library-skills/blob/main/SECURITY.md" rel="noopener">SECURITY ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>MIT © 2026 zhoumengyang17 · 核心流程本地离线运行</span>
+    <span><a href="https://github.com/zhoumengyang17/video-library-skills">GitHub</a> · <a href="https://github.com/zhoumengyang17/video-library-skills/blob/main/README.zh-CN.md">简体中文 README</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeToggle');
+  function apply(t){ root.setAttribute('data-theme',t); btn.textContent = t==='light' ? '☾ 深色' : '☀ 浅色'; }
+  var saved='light';
+  try{ saved=localStorage.getItem('vls-theme') || 'light'; }catch(e){}
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var next = root.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+    apply(next);
+    try{ localStorage.setItem('vls-theme',next); }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

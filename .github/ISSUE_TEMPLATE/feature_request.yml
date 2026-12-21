@@ -1,0 +1,31 @@
+name: Feature request / new audit pattern
+description: Suggest a new capability, skill improvement, or detection pattern.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What library workflow is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the expected behavior, inputs, outputs and safety constraints (dry-run by default where relevant).
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Sanitized examples (optional)
+      description: Synthetic or redacted examples only. Do not include personal paths or account identifiers.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This fits the local, offline-first design of the skill collection.
+        - label: I removed personal information from any examples.

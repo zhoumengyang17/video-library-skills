@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a wrong result, crash, or unsafe behavior in a skill or script.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Remove personal paths, account names and copyrighted file content before posting logs.
+  - type: input
+    id: skill
+    attributes:
+      label: Affected skill / script
+      placeholder: e.g. video-library-hygiene/scripts/enumerate_v5.py
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual result and how it differs from what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include commands (with paths replaced by placeholders) and sanitized output.
+      placeholder: |
+        1. Set VIDEO_LIBRARY_ROOT=...
+        2. Run ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, ffmpeg / MKVToolNix version, Agent client
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed personal paths, tokens and private media details from this report.
+          required: true

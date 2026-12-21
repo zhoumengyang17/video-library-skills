@@ -1,0 +1,28 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "video-library-skills",
+  "description": "Agent Skills collection for local video / film library hygiene: health check, container metadata audit, subtitle cleanup, naming normalization, spec reports, HTML catalog and collection reconciliation",
+  "owner": {
+    "name": "zhoumengyang17"
+  },
+  "metadata": {
+    "description": "Seven Agent Skills for local video / film library organization (open Agent Skills specification)"
+  },
+  "plugins": [
+    {
+      "name": "video-library-skills",
+      "description": "Seven local video library skills: video-library-hygiene, video-container-metadata-audit, subtitle-library-hygiene, video-naming-normalization, video-spec-report, media-library-catalog, collection-reconciliation",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/video-library-hygiene",
+        "./skills/video-container-metadata-audit",
+        "./skills/subtitle-library-hygiene",
+        "./skills/video-naming-normalization",
+        "./skills/video-spec-report",
+        "./skills/media-library-catalog",
+        "./skills/collection-reconciliation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cinema">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('mlc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<title>影视资料库</title>
+<style>
+  :root{
+    --bg:#0F0E0C; --surface:#1A1714; --surface-2:#211D19;
+    --border:#2C2722; --border-soft:#242019;
+    --text:#EDE5D8; --text-dim:#A29684; --text-faint:#6E6659;
+    --accent:#D4A853; --accent-bright:#ECC97F; --accent-dim:#8A7340;
+    --accent-rgb:212,168,83; --on-accent:#1A1410;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  [data-theme="velvet"]{
+    --bg:#120C0E; --surface:#1D1416; --surface-2:#24181B; --border:#332226; --border-soft:#2A1B1F;
+    --text:#EFDDE0; --text-dim:#A98E92; --text-faint:#6F585C;
+    --accent:#C9586A; --accent-bright:#E88A98; --accent-dim:#8A3E4A; --accent-rgb:201,88,106; --on-accent:#1A0E10;
+  }
+  [data-theme="pine"]{
+    --bg:#0C1110; --surface:#131B18; --surface-2:#18221F; --border:#25302B; --border-soft:#1E2723;
+    --text:#DFE8E2; --text-dim:#93A29A; --text-faint:#5D6B63;
+    --accent:#6FB08A; --accent-bright:#92CBA7; --accent-dim:#45755B; --accent-rgb:111,176,138; --on-accent:#0C1410;
+  }
+  [data-theme="paper"]{
+    --bg:#F4EFE7; --surface:#FFFFFF; --surface-2:#FBF7F0; --border:#E2D9CB; --border-soft:#ECE5D9;
+    --text:#2A2620; --text-dim:#6F665A; --text-faint:#9C9388;
+    --accent:#A9772B; --accent-bright:#8F6118; --accent-dim:#C9A86A; --accent-rgb:169,119,43; --on-accent:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-width:960px;
+    background-image:radial-gradient(ellipse 80% 340px at 50% -120px,rgba(var(--accent-rgb),.08),transparent);
+    background-attachment:fixed;transition:background .25s,color .25s}
+  .film-strip{height:12px;background:#0B0A09;position:relative;overflow:hidden;border-bottom:1px solid var(--border-soft)}
+  .film-strip::after{content:"";display:block;height:100%;
+    background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(var(--accent-rgb),.3) 16px 22px,transparent 22px 40px)}
+  header{padding:30px 40px 20px}
+  .eyebrow{font-size:11px;letter-spacing:6px;color:var(--accent-dim);text-transform:uppercase;margin-bottom:10px}
+  h1{font-family:var(--serif);font-size:32px;color:var(--accent-bright);letter-spacing:6px;margin-bottom:12px}
+  .stats{font-size:13px;color:var(--text-dim)}.stats b{color:var(--accent-bright);font-variant-numeric:tabular-nums}
+  .search{margin-top:16px;position:relative;max-width:620px}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-faint);pointer-events:none}
+  .search input{width:100%;padding:12px 14px 12px 40px;background:var(--surface);border:1px solid var(--border);
+    border-radius:7px;color:var(--text);font-size:14px;outline:none;transition:border .15s,box-shadow .15s}
+  .search input:focus{border-color:var(--accent-dim);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.14)}
+  .search input::placeholder{color:var(--text-faint)}
+  .bar{display:flex;gap:12px;align-items:center;padding:12px 40px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    flex-wrap:wrap;position:sticky;top:0;z-index:50;background:var(--bg);
+    background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px)}
+  .chip{padding:6px 14px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-dim);
+    font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .chip:hover{color:var(--text);border-color:var(--accent-dim)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+  select{padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);
+    font-size:12px;outline:none;cursor:pointer}
+  select:focus{border-color:var(--accent-dim)}
+  .cnt{margin-left:auto;font-size:13px;color:var(--text-dim);white-space:nowrap}.cnt b{color:var(--accent-bright);font-variant-numeric:tabular-nums}
+  main{padding:8px 40px 60px}
+  .item{display:flex;gap:14px;align-items:center;padding:13px 16px;border:1px solid transparent;border-bottom:1px solid var(--border-soft);
+    border-radius:6px;cursor:pointer;position:relative;transition:background .15s,transform .15s}
+  .item:hover{background:var(--surface);transform:translateX(2px)}
+  .item::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:transparent;transition:background .15s}
+  .item:hover::before{background:var(--accent)}
+  .m{flex:1;min-width:0}.t{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t .yr{color:var(--text-faint);font-weight:400;font-size:13px;font-variant-numeric:tabular-nums}
+  .p{font-size:11px;color:var(--text-faint);font-family:Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{display:flex;gap:10px;align-items:center;flex-shrink:0}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:11px;white-space:nowrap;
+    color:var(--text-dim);background:var(--surface-2);border:1px solid var(--border)}
+  .tag .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .sz{font-size:13px;color:var(--text-dim);min-width:76px;text-align:right;font-variant-numeric:tabular-nums}
+  .btn{padding:6px 13px;border:1px solid var(--accent-dim);border-radius:5px;background:transparent;color:var(--accent);
+    font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .btn:hover{background:var(--accent);color:var(--on-accent)}
+  .btn.c{border-color:var(--border);color:var(--text-faint)}
+  .btn.c:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
+  .empty{text-align:center;padding:80px 20px;color:var(--text-faint)}
+  .empty .ico{font-size:46px;opacity:.35;margin-bottom:14px}
+  footer{padding:20px 40px 28px;border-top:1px solid var(--border);font-size:12px;color:var(--text-faint);line-height:1.8}
+  footer code{background:var(--surface);padding:1px 6px;border-radius:4px;color:var(--accent);border:1px solid var(--border-soft)}
+  .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--accent);color:var(--on-accent);
+    padding:11px 28px;border-radius:7px;font-weight:600;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:100;
+    box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="film-strip"></div>
+<header>
+  <div class="eyebrow">MEDIA LIBRARY</div>
+  <h1>影视资料库</h1>
+  <div class="stats">共 <b id="tc">0</b> 条索引 &middot; 总容量 <b id="tt">—</b> &middot; 根目录见条目路径</div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input id="q" placeholder="搜索片名 / 年份 / 制片公司 / 路径…" autocomplete="off">
+  </div>
+</header>
+<div class="bar">
+  <button class="chip on" data-c="all">全部</button>
+  <button class="chip" data-c="电影">电影</button>
+  <button class="chip" data-c="电视剧/综艺">电视剧/综艺</button>
+  <button class="chip" data-c="动漫">动漫</button>
+  <button class="chip" data-c="纪录片">纪录片</button>
+  <select id="studio"><option value="all">全部公司</option></select>
+  <select id="sort"><option value="name">按名称</option><option value="size">按大小</option></select>
+  <select id="themeSel" title="切换主题">
+    <option value="cinema">影院金</option>
+    <option value="velvet">酒红丝绒</option>
+    <option value="pine">墨绿松林</option>
+    <option value="paper">纸质暖白</option>
+  </select>
+  <span class="cnt">显示 <b id="sc">0</b> 条</span>
+</div>
+<main><div id="list"></div><div class="empty" id="empty" style="display:none"><div class="ico">&#127909;</div>没有找到匹配的影片</div></main>
+<footer>点击行或「打开」用资源管理器定位文件（需已注册 <code>media://</code> 协议）；「复制路径」可粘贴到资源管理器地址栏</footer>
+<div class="toast" id="toast">已复制路径</div>
+<script>
+const DATA = __DATA__;
+const COLORS={'华纳兄弟':'#5B8BD4','华纳兄弟(DC)':'#7BA3DE','华特迪士尼':'#6BBF86','华特迪士尼(漫威)':'#E0564F',
+ '华特迪士尼(二十世纪影业)':'#6FC3D9','索尼影业':'#E0A83C','环球影业':'#9B7FC9','环球影业(Focus)':'#B59EDB',
+ '派拉蒙':'#5BB8C4','派拉蒙/二十世纪福克斯':'#7CC4CC','派拉蒙(DreamWorks)':'#8FD4B8','狮门(Summit)':'#C97B5B',
+ 'A24':'#B8B8B8','Amazon MGM':'#B8956A','Netflix':'#E5504B','华语电影':'#D9765F','日本动画':'#D9966B',
+ '意大利/欧洲':'#B8A88A','动漫':'#9B8EC4','电视剧/综艺':'#7A9AAB','纪录片':'#8AAA7E','其他':'#8A8278'};
+const ac=s=>COLORS[s]||'#8A8278';
+const url=p=>'media://'+encodeURI(p.replace(/\\/g,'/'));
+const fmt=g=>g>=1024?(g/1024).toFixed(2)+' TB':g>=1?g.toFixed(1)+' GB':(g*1024).toFixed(0)+' MB';
+let S={q:'',c:'all',st:'all',sort:'name'};
+function filtered(){
+  let a=DATA.filter(x=>{
+    if(S.c!=='all'&&x.category!==S.c)return false;
+    if(S.st!=='all'&&x.studio!==S.st)return false;
+    if(S.q){const q=S.q.toLowerCase();
+      if((x.name||'').toLowerCase().indexOf(q)<0&&(x.path||'').toLowerCase().indexOf(q)<0
+        &&(x.studio||'').toLowerCase().indexOf(q)<0&&(x.year||'').indexOf(q)<0)return false;}
+    return true;});
+  a.sort(S.sort==='size'?(x,y)=>y.sizeGB-x.sizeGB:(x,y)=>x.name.localeCompare(y.name,'zh'));
+  return a;
+}
+function card(x){
+  const d=document.createElement('div');d.className='item';d.onclick=()=>location.href=url(x.path);
+  const m=document.createElement('div');m.className='m';
+  const t=document.createElement('div');t.className='t';
+  t.textContent=x.name;
+  if(x.year){const y=document.createElement('span');y.className='yr';y.textContent='  ('+x.year+')';t.appendChild(y);}
+  const p=document.createElement('div');p.className='p';p.textContent=x.path;
+  m.append(t,p);
+  const meta=document.createElement('div');meta.className='meta';
+  const tag=document.createElement('span');tag.className='tag';
+  const dot=document.createElement('span');dot.className='dot';dot.style.background=ac(x.studio);
+  tag.appendChild(dot);tag.appendChild(document.createTextNode(x.studio));
+  const sz=document.createElement('span');sz.className='sz';sz.textContent=fmt(x.sizeGB)+(x.files>1?' /'+x.files:'');
+  const b1=document.createElement('button');b1.className='btn';b1.textContent='打开';
+  b1.onclick=e=>{e.stopPropagation();location.href=url(x.path)};
+  const b2=document.createElement('button');b2.className='btn c';b2.textContent='复制路径';
+  b2.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(x.path).then(()=>{
+    b2.textContent='已复制';showToast();setTimeout(()=>b2.textContent='复制路径',1300)})};
+  meta.append(tag,sz,b1,b2);d.append(m,meta);return d;
+}
+function render(){
+  const a=filtered();document.getElementById('sc').textContent=a.length;
+  const list=document.getElementById('list');
+  document.getElementById('empty').style.display=a.length?'none':'block';
+  const f=document.createDocumentFragment();a.forEach(x=>f.appendChild(card(x)));
+  list.innerHTML='';list.appendChild(f);
+}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1300)}
+(function init(){
+  const tg=DATA.reduce((s,x)=>s+x.sizeGB,0);
+  document.getElementById('tc').textContent=DATA.length;
+  document.getElementById('tt').textContent=fmt(tg);
+  const ss={};DATA.forEach(x=>ss[x.studio]=1);
+  const sel=document.getElementById('studio');
+  Object.keys(ss).sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o)});
+  document.getElementById('q').oninput=e=>{S.q=e.target.value.trim();render()};
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');S.c=c.dataset.c;render()});
+  sel.onchange=e=>{S.st=e.target.value;render()};
+  document.getElementById('sort').onchange=e=>{S.sort=e.target.value;render()};
+  const themeSel=document.getElementById('themeSel');
+  themeSel.value=document.documentElement.dataset.theme||'cinema';
+  themeSel.onchange=e=>{document.documentElement.dataset.theme=e.target.value;
+    try{localStorage.setItem('mlc-theme',e.target.value);}catch(err){}};
+  render();
+})();
+</script>
+</body>
+</html>

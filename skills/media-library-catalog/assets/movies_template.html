@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cinema">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('mlc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<title>电影资料库</title>
+<style>
+  :root {
+    --bg: #0F0E0C; --surface: #1A1714; --surface-2: #211D19;
+    --border: #2C2722; --border-soft: #242019;
+    --text: #EDE5D8; --text-dim: #A29684; --text-faint: #6E6659;
+    --accent: #D4A853; --accent-bright: #ECC97F; --accent-dim: #8A7340;
+    --accent-rgb: 212,168,83; --on-accent: #1A1410;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  [data-theme="velvet"] {
+    --bg: #120C0E; --surface: #1D1416; --surface-2: #24181B; --border: #332226; --border-soft: #2A1B1F;
+    --text: #EFDDE0; --text-dim: #A98E92; --text-faint: #6F585C;
+    --accent: #C9586A; --accent-bright: #E88A98; --accent-dim: #8A3E4A; --accent-rgb: 201,88,106; --on-accent: #1A0E10;
+  }
+  [data-theme="pine"] {
+    --bg: #0C1110; --surface: #131B18; --surface-2: #18221F; --border: #25302B; --border-soft: #1E2723;
+    --text: #DFE8E2; --text-dim: #93A29A; --text-faint: #5D6B63;
+    --accent: #6FB08A; --accent-bright: #92CBA7; --accent-dim: #45755B; --accent-rgb: 111,176,138; --on-accent: #0C1410;
+  }
+  [data-theme="paper"] {
+    --bg: #F4EFE7; --surface: #FFFFFF; --surface-2: #FBF7F0; --border: #E2D9CB; --border-soft: #ECE5D9;
+    --text: #2A2620; --text-dim: #6F665A; --text-faint: #9C9388;
+    --accent: #A9772B; --accent-bright: #8F6118; --accent-dim: #C9A86A; --accent-rgb: 169,119,43; --on-accent: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 90% 400px at 50% -100px, rgba(var(--accent-rgb),.08), transparent),
+      radial-gradient(ellipse 60% 600px at 100% 0%, rgba(var(--accent-rgb),.03), transparent);
+    background-attachment: fixed;
+    color: var(--text); font-family: var(--sans); min-height: 100vh; min-width: 980px;
+    transition: background .25s, color .25s;
+  }
+  .film-strip { height: 14px; background: #0B0A09; border-bottom: 1px solid var(--border-soft); position: relative; overflow: hidden; }
+  .film-strip::before { content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 16px, var(--bg) 16px 22px, transparent 22px 40px); opacity: .85; }
+  .film-strip::after { content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(var(--accent-rgb),.3) 16px 22px, transparent 22px 40px); }
+  header { padding: 44px 48px 28px; text-align: center; }
+  .eyebrow { font-size: 12px; letter-spacing: 6px; color: var(--accent-dim); text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: var(--serif); font-size: 44px; font-weight: 700; letter-spacing: 8px; color: var(--accent-bright); margin-bottom: 12px;
+    text-shadow: 0 2px 20px rgba(var(--accent-rgb),.15); }
+  .subtitle { font-size: 14px; color: var(--text-dim); letter-spacing: 2px; }
+  .rule { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 20px auto 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 960px; margin: 32px auto 0; }
+  .stat-card { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px 16px; text-align: center; }
+  .stat-num { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--accent-bright); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat-num small { font-size: 15px; color: var(--text-dim); font-weight: 400; margin-left: 2px; }
+  .stat-label { font-size: 12px; color: var(--text-faint); letter-spacing: 2px; margin-top: 8px; }
+  .toolbar { position: sticky; top: 0; z-index: 50; background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 48px; display: flex; align-items: center; gap: 18px; }
+  .search-wrap { position: relative; width: 280px; flex-shrink: 0; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--text-faint); pointer-events: none; }
+  #search { width: 100%; padding: 9px 14px 9px 36px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-size: 13px; outline: none; transition: border .15s, box-shadow .15s; }
+  #search:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.12); }
+  #search::placeholder { color: var(--text-faint); }
+  .studio-tabs { display: flex; gap: 8px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .studio-tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 6px 13px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--text-dim);
+    cursor: pointer; transition: all .15s; background: transparent; white-space: nowrap; user-select: none; }
+  .tab:hover { color: var(--text); border-color: var(--accent-dim); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .tab .cnt { opacity: .6; font-size: 11px; margin-left: 3px; }
+  select { padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; color: var(--text);
+    font-size: 12px; outline: none; cursor: pointer; flex-shrink: 0; }
+  select:focus { border-color: var(--accent-dim); }
+  main { padding: 32px 48px 80px; }
+  .section { margin-bottom: 44px; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; cursor: pointer; user-select: none; }
+  .section-bar { width: 4px; height: 26px; border-radius: 2px; flex-shrink: 0; }
+  .section-title { font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--text); }
+  .section-meta { font-size: 13px; color: var(--text-faint); }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  .collapse-arrow { color: var(--text-faint); font-size: 12px; transition: transform .2s; }
+  .section.collapsed .collapse-arrow { transform: rotate(-90deg); }
+  .section.collapsed .card-grid { display: none; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { --studio: #8A8278; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; position: relative; cursor: pointer;
+    transition: transform .18s, border-color .18s, box-shadow .18s; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--studio); opacity: .85; }
+  .card:hover { transform: translateY(-2px); border-color: var(--studio); box-shadow: 0 8px 28px rgba(0,0,0,.35), 0 0 0 1px var(--studio); }
+  .card-inner { padding: 16px 18px 14px; }
+  .card-title { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 8px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 44px; }
+  .card-info { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .year-tag { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .studio-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--studio); flex-shrink: 0; }
+  .studio-mini { font-size: 11px; color: var(--text-faint); }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-soft); padding-top: 12px; }
+  .card-size { font-size: 13px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card-size small { color: var(--text-faint); font-weight: 400; font-size: 11px; }
+  .card-actions { display: flex; gap: 8px; }
+  .btn { padding: 5px 12px; border: 1px solid var(--accent-dim); border-radius: 4px; background: transparent; color: var(--accent);
+    font-size: 11px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .btn:hover { background: var(--accent); color: var(--on-accent); }
+  .btn-copy { border-color: var(--border); color: var(--text-faint); }
+  .btn-copy:hover { border-color: var(--text-dim); color: var(--text); background: transparent; }
+  .flat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .empty { text-align: center; padding: 90px 20px; color: var(--text-faint); }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .35; }
+  .film-strip-bottom { border-top: 1px solid var(--border-soft); border-bottom: none; }
+  footer { padding: 22px 48px 32px; text-align: center; font-size: 12px; color: var(--text-faint); letter-spacing: 1px; line-height: 2; }
+  footer code { background: var(--surface); padding: 1px 6px; border-radius: 3px; color: var(--accent); border: 1px solid var(--border-soft); }
+  .toast { position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent);
+    color: var(--on-accent); padding: 11px 28px; border-radius: 6px; font-size: 14px; font-weight: 600; opacity: 0;
+    transition: all .25s; pointer-events: none; z-index: 100; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="film-strip"></div>
+
+<header>
+  <div class="eyebrow">CINEMA ARCHIVE</div>
+  <h1>电影资料库</h1>
+  <div class="subtitle">按制片公司分类整理 · 共 <span id="hCount" style="color:var(--accent)">—</span> 部电影</div>
+  <div class="rule"></div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="sCount">0</div><div class="stat-label">收录电影</div></div>
+    <div class="stat-card"><div class="stat-num" id="sTB">0<small>TB</small></div><div class="stat-label">总容量</div></div>
+    <div class="stat-card"><div class="stat-num" id="sStudio">0</div><div class="stat-label">制片公司</div></div>
+    <div class="stat-card"><div class="stat-num" id="sMax">0<small>GB</small></div><div class="stat-label">最大单片</div></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input type="text" id="search" placeholder="搜索片名 / 年份 / 公司…" autocomplete="off">
+  </div>
+  <div class="studio-tabs" id="tabs"></div>
+  <select id="sortBy">
+    <option value="studio">按公司分组</option>
+    <option value="name">按名称</option>
+    <option value="year">按年份</option>
+    <option value="size-desc">按大小</option>
+  </select>
+  <select id="themeSel" title="切换主题">
+    <option value="cinema">影院金</option>
+    <option value="velvet">酒红丝绒</option>
+    <option value="pine">墨绿松林</option>
+    <option value="paper">纸质暖白</option>
+  </select>
+</div>
+
+<main>
+  <div id="content"></div>
+  <div class="empty" id="empty" style="display:none"><div class="empty-icon">&#127909;</div>未找到匹配的电影</div>
+</main>
+
+<div class="film-strip film-strip-bottom"></div>
+<footer>
+  点击卡片或「打开」即可在资源管理器中定位影片文件（需已注册 <code>media://</code> 协议）&middot; 「复制路径」可粘贴到地址栏直接跳转
+</footer>
+
+<div class="toast" id="toast">已复制路径</div>
+
+<script>
+const MOVIES = __DATA__;
+
+const STUDIO_COLORS = {
+  '华纳兄弟': '#5B8BD4', '华纳兄弟(DC)': '#7BA3DE', '华特迪士尼': '#6BBF86',
+  '华特迪士尼(漫威)': '#E0564F', '华特迪士尼(二十世纪影业)': '#6FC3D9',
+  '索尼影业': '#E0A83C', '环球影业': '#9B7FC9', '环球影业(Focus)': '#B59EDB',
+  '派拉蒙': '#5BB8C4', '派拉蒙/二十世纪福克斯': '#7CC4CC', '派拉蒙(DreamWorks)': '#8FD4B8',
+  '狮门(Summit)': '#C97B5B', 'A24': '#B8B8B8', 'Amazon MGM': '#B8956A', 'Netflix': '#E5504B',
+  '华语电影': '#D9765F', '日本动画': '#D9966B', '意大利/欧洲': '#B8A88A', '纪录片': '#8AAA7E', '其他': '#8A8278'
+};
+const accent = s => STUDIO_COLORS[s] || '#8A8278';
+const mediaUrl = p => 'media://' + encodeURI(p.replace(/\\/g, '/'));
+const fmt = g => g >= 1024 ? (g/1024).toFixed(2)+' TB' : g >= 1 ? g.toFixed(1)+' GB' : (g*1024).toFixed(0)+' MB';
+
+let state = { q: '', studio: 'all', sort: 'studio' };
+
+function studioOrder() {
+  const t = {};
+  MOVIES.forEach(function(m) {
+    if (!t[m.studio]) t[m.studio] = { count: 0, size: 0 };
+    t[m.studio].count++; t[m.studio].size += m.sizeGB;
+  });
+  return Object.keys(t).sort(function(a,b){ return t[b].size - t[a].size; });
+}
+function filtered() {
+  let arr = MOVIES.filter(function(m) {
+    if (state.studio !== 'all' && m.studio !== state.studio) return false;
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      if ((m.name||'').toLowerCase().indexOf(q) < 0 && (m.year||'').indexOf(q) < 0 &&
+          (m.studio||'').toLowerCase().indexOf(q) < 0 && (m.path||'').toLowerCase().indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  if (state.sort === 'name') arr.sort(function(a,b){ return a.name.localeCompare(b.name, 'zh'); });
+  else if (state.sort === 'year') arr.sort(function(a,b){ return (b.year||'0') - (a.year||'0'); });
+  else if (state.sort === 'size-desc') arr.sort(function(a,b){ return b.sizeGB - a.sizeGB; });
+  return arr;
+}
+function cardEl(m) {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.style.setProperty('--studio', accent(m.studio));
+  c.onclick = function() { window.location.href = mediaUrl(m.path); };
+  c.innerHTML = '<div class="card-inner">' +
+    '<div class="card-title"></div>' +
+    '<div class="card-info">' + (m.year ? '<span class="year-tag"></span>' : '') +
+      '<span class="studio-dot"></span><span class="studio-mini"></span></div>' +
+    '<div class="card-footer"><span class="card-size"></span><span class="card-actions">' +
+      '<button class="btn">打开</button><button class="btn btn-copy">复制路径</button></span></div></div>';
+  c.querySelector('.card-title').textContent = m.name;
+  if (m.year) c.querySelector('.year-tag').textContent = m.year;
+  c.querySelector('.studio-mini').textContent = m.studio;
+  c.querySelector('.card-size').innerHTML = fmt(m.sizeGB) + (m.files > 1 ? '<small> / ' + m.files + '文件</small>' : '');
+  c.querySelectorAll('.btn')[0].onclick = function(e) { e.stopPropagation(); window.location.href = mediaUrl(m.path); };
+  c.querySelectorAll('.btn')[1].onclick = function(e) {
+    e.stopPropagation();
+    const btn = this;
+    navigator.clipboard.writeText(m.path).then(function() {
+      btn.textContent = '已复制'; showToast();
+      setTimeout(function(){ btn.textContent = '复制路径'; }, 1400);
+    });
+  };
+  return c;
+}
+function render() {
+  const content = document.getElementById('content');
+  const empty = document.getElementById('empty');
+  const data = filtered();
+  if (data.length === 0) { content.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  const searching = state.q !== '' || state.studio !== 'all';
+  if (state.sort === 'studio' && !searching) {
+    content.innerHTML = '';
+    studioOrder().forEach(function(studio) {
+      const films = MOVIES.filter(function(m){ return m.studio === studio; });
+      const size = films.reduce(function(s,m){ return s + m.sizeGB; }, 0);
+      const sec = document.createElement('div');
+      sec.className = 'section';
+      const head = document.createElement('div');
+      head.className = 'section-head';
+      head.innerHTML = '<span class="section-bar"></span><span class="section-title"></span>' +
+        '<span class="section-meta">' + films.length + ' 部 · ' + fmt(size) + '</span>' +
+        '<span class="section-line"></span><span class="collapse-arrow">&#9660;</span>';
+      head.querySelector('.section-bar').style.background = accent(studio);
+      head.querySelector('.section-title').textContent = studio;
+      const grid = document.createElement('div');
+      grid.className = 'card-grid';
+      films.sort(function(a,b){ return (b.year||'0') - (a.year||'0') || a.name.localeCompare(b.name, 'zh'); });
+      films.forEach(function(m){ grid.appendChild(cardEl(m)); });
+      head.addEventListener('click', function(){ sec.classList.toggle('collapsed'); });
+      sec.appendChild(head); sec.appendChild(grid);
+      content.appendChild(sec);
+    });
+  } else {
+    content.innerHTML = '<div class="flat-grid" id="flat"></div>';
+    const grid = document.getElementById('flat');
+    const frag = document.createDocumentFragment();
+    data.forEach(function(m){ frag.appendChild(cardEl(m)); });
+    grid.appendChild(frag);
+  }
+}
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1400);
+}
+(function init() {
+  const totalGB = MOVIES.reduce(function(s,m){ return s + m.sizeGB; }, 0);
+  const max = MOVIES.reduce(function(m,x){ return x.sizeGB > m.sizeGB ? x : m; }, MOVIES[0]);
+  const studios = {};
+  MOVIES.forEach(function(m){ studios[m.studio] = true; });
+  document.getElementById('sCount').textContent = MOVIES.length;
+  document.getElementById('hCount').textContent = MOVIES.length;
+  document.getElementById('sTB').innerHTML = (totalGB/1024).toFixed(2) + '<small>TB</small>';
+  document.getElementById('sStudio').textContent = Object.keys(studios).length;
+  document.getElementById('sMax').innerHTML = Math.round(max.sizeGB) + '<small>GB</small>';
+  const tabs = document.getElementById('tabs');
+  const all = document.createElement('button');
+  all.className = 'tab active';
+  all.innerHTML = '全部<span class="cnt">' + MOVIES.length + '</span>';
+  all.onclick = function(){ setStudio('all', all); };
+  tabs.appendChild(all);
+  studioOrder().forEach(function(s) {
+    const n = MOVIES.filter(function(m){ return m.studio === s; }).length;
+    const t = document.createElement('button');
+    t.className = 'tab';
+    t.innerHTML = s + '<span class="cnt">' + n + '</span>';
+    t.onclick = function(){ setStudio(s, t); };
+    tabs.appendChild(t);
+  });
+  function setStudio(s, el) {
+    state.studio = s;
+    tabs.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    render();
+  }
+  document.getElementById('search').addEventListener('input', function(e) { state.q = e.target.value.trim(); render(); });
+  document.getElementById('sortBy').addEventListener('change', function(e) { state.sort = e.target.value; render(); });
+  const themeSel = document.getElementById('themeSel');
+  themeSel.value = document.documentElement.dataset.theme || 'cinema';
+  themeSel.addEventListener('change', function(e) {
+    document.documentElement.dataset.theme = e.target.value;
+    try { localStorage.setItem('mlc-theme', e.target.value); } catch (err) {}
+  });
+  render();
+})();
+</script>
+</body>
+</html>

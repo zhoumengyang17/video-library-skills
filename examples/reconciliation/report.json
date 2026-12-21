@@ -1,0 +1,65 @@
+{
+ "baseline_logic_titles": 2,
+ "candidate_logic_titles": 2,
+ "missing_count": 1,
+ "local_only_count": 1,
+ "covered_count": 1,
+ "missing": [
+  {
+   "key": "interstellar|2014",
+   "title": "interstellar",
+   "year": 2014,
+   "copies": 1,
+   "qualities": [
+    "1080p"
+   ],
+   "size_gb": [
+    3.22
+   ],
+   "review": [],
+   "examples": [
+    "Interstellar.2014.1080p.BluRay.mkv"
+   ],
+   "present_in_other": false
+  }
+ ],
+ "local_only": [
+  {
+   "key": "inception|2010",
+   "title": "inception",
+   "year": 2010,
+   "copies": 1,
+   "qualities": [
+    "REMUX"
+   ],
+   "size_gb": [
+    64.42
+   ],
+   "review": [],
+   "examples": [
+    "Inception.2010.2160p.UHD.REMUX.mkv"
+   ],
+   "present_in_other": false
+  }
+ ],
+ "covered": [
+  {
+   "key": "toy story|1995",
+   "title": "toy story",
+   "year": 1995,
+   "copies": 1,
+   "qualities": [
+    "REMUX"
+   ],
+   "size_gb": [
+    42.95
+   ],
+   "review": [],
+   "examples": [
+    "Toy.Story.1995.2160p.REMUX.mkv"
+   ],
+   "present_in_other": true
+  }
+ ],
+ "need_review": []
+}

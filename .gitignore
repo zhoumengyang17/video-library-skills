@@ -1,0 +1,13 @@
+# Python caches / OS junk
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+*.log
+
+# Local working artifacts produced while running the skills
+*.tmp
+*.bak
+_video_paths/
+output/

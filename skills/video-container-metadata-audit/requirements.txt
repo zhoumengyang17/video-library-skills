@@ -1,0 +1,9 @@
+# Video container-layer metadata audit — Python dependencies
+#
+# Every script except build_report_xlsx.py uses the Python standard library only.
+# External executables (ffmpeg/ffprobe, optional MKVToolNix) are not managed here —
+# see SKILL.md and references/pitfalls-and-handoff.md for installation notes.
+#
+# Install: python -m pip install -r requirements.txt
+
+openpyxl>=3.1.5

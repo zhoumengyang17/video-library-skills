@@ -1,0 +1,7 @@
+{
+  "note": "Synthetic example inventory for collection-reconciliation. Replace with real enumerate_local.py output.",
+  "items": [
+    {"name": "Toy.Story.1995.1080p.BluRay.mkv", "size": 2147483648, "path": "D:/VideoLibrary/Movies/Toy.Story.1995.1080p.BluRay.mkv"},
+    {"name": "Inception.2010.2160p.UHD.REMUX.mkv", "size": 64424509440, "path": "D:/VideoLibrary/Movies/Inception.2010.2160p.UHD.REMUX.mkv"}
+  ]
+}

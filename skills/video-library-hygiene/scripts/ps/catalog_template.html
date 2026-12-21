@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>影视资料库</title>
+<style>
+  :root{--bg:#131110;--surface:#1C1917;--surface2:#211D19;--border:#2E2820;--text:#E8DFD3;--dim:#9A8F82;--faint:#6B6258;--gold:#D4A853;--gold2:#ECC97F;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;min-width:960px}
+  header{padding:28px 40px 18px;border-bottom:1px solid var(--border);
+    background:radial-gradient(ellipse 80% 300px at 50% -120px,rgba(212,168,83,.1),transparent)}
+  h1{font-size:24px;color:var(--gold2);letter-spacing:3px;margin-bottom:12px}
+  .stats{font-size:13px;color:var(--dim)}.stats b{color:var(--text)}
+  .search{margin-top:14px;position:relative;max-width:600px}
+  .search input{width:100%;padding:11px 14px 11px 38px;background:var(--surface);border:1px solid var(--border);
+    border-radius:6px;color:var(--text);font-size:14px;outline:none}
+  .search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,83,.15)}
+  .search::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.5}
+  .bar{display:flex;gap:14px;align-items:center;padding:12px 40px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .chip{padding:5px 13px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--dim);
+    font-size:13px;cursor:pointer}.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1410;font-weight:600}
+  select{padding:6px 10px;background:var(--surface);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:13px}
+  .cnt{margin-left:auto;font-size:13px;color:var(--dim)}.cnt b{color:var(--gold2)}
+  main{padding:14px 40px 60px}
+  .item{display:flex;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;position:relative}
+  .item:hover{background:var(--surface2)}.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+  .item:hover::before{background:var(--gold)}
+  .m{flex:1;min-width:0}.t{font-size:15px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p{font-size:11px;color:var(--faint);font-family:Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{display:flex;gap:9px;align-items:center;flex-shrink:0}
+  .tag{padding:2px 9px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap}
+  .sz{font-size:13px;color:var(--dim);min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+  .btn{padding:5px 12px;border:1px solid var(--gold);border-radius:4px;background:transparent;color:var(--gold);font-size:12px;cursor:pointer}
+  .btn:hover{background:var(--gold);color:#1a1410}.btn.c{border-color:var(--border);color:var(--dim)}
+  .empty{text-align:center;padding:70px;color:var(--faint)}
+  footer{padding:18px 40px;border-top:1px solid var(--border);font-size:12px;color:var(--faint);line-height:1.8}
+  footer code{background:var(--surface);padding:1px 6px;border-radius:3px;color:var(--gold)}
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--gold);color:#1a1410;
+    padding:10px 24px;border-radius:6px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>影视资料库</h1>
+  <div class="stats">共 <b id="tc"></b> 条索引 &middot; <b id="tt"></b> &middot; 根目录见条目路径</div>
+  <div class="search"><input id="q" placeholder="搜索片名 / 年份 / 制片公司 / 路径…"></div>
+</header>
+<div class="bar">
+  <button class="chip on" data-c="all">全部</button>
+  <button class="chip" data-c="电影">电影</button>
+  <button class="chip" data-c="电视剧/综艺">电视剧/综艺</button>
+  <button class="chip" data-c="动漫">动漫</button>
+  <button class="chip" data-c="纪录片">纪录片</button>
+  <select id="studio"><option value="all">全部公司</option></select>
+  <select id="sort"><option value="name">按名称</option><option value="size">按大小</option></select>
+  <span class="cnt">显示 <b id="sc">0</b> 条</span>
+</div>
+<main><div id="list"></div><div class="empty" id="empty" style="display:none">没有找到匹配的影片</div></main>
+<footer>点击行或「打开」用资源管理器定位文件（需已注册 <code>media://</code> 协议）；「复制路径」可粘贴到地址栏</footer>
+<div class="toast" id="toast">已复制路径</div>
+<script>
+const DATA = __DATA__;
+const COLORS={'华纳兄弟':'#5B8BD4','华纳兄弟(DC)':'#7BA3DE','华特迪士尼':'#6BBF86','华特迪士尼(漫威)':'#E0564F',
+ '华特迪士尼(二十世纪影业)':'#6FC3D9','索尼影业':'#E0A83C','环球影业':'#9B7FC9','环球影业(Focus)':'#B59EDB',
+ '派拉蒙':'#5BB8C4','派拉蒙/二十世纪福克斯':'#7CC4CC','派拉蒙(DreamWorks)':'#8FD4B8','狮门(Summit)':'#C97B5B',
+ 'A24':'#C4C4C4','Amazon MGM':'#B8956A','Netflix':'#E5504B','华语电影':'#D9765F','日本动画':'#D9966B',
+ '意大利/欧洲':'#B8A88A','动漫':'#9B8EC4','电视剧/综艺':'#7A9AAB','纪录片':'#8AAA7E','其他':'#7A7268'};
+const ac=s=>COLORS[s]||'#7A7268';
+const url=p=>'media://'+encodeURI(p.replace(/\\/g,'/'));
+const fmt=g=>g>=1024?(g/1024).toFixed(2)+' TB':g>=1?g.toFixed(1)+' GB':(g*1024).toFixed(0)+' MB';
+let S={q:'',c:'all',st:'all',sort:'name'};
+function filtered(){
+  let a=DATA.filter(x=>{
+    if(S.c!=='all'&&x.category!==S.c)return false;
+    if(S.st!=='all'&&x.studio!==S.st)return false;
+    if(S.q){const q=S.q.toLowerCase();
+      if((x.name||'').toLowerCase().indexOf(q)<0&&(x.path||'').toLowerCase().indexOf(q)<0
+        &&(x.studio||'').toLowerCase().indexOf(q)<0&&(x.year||'').indexOf(q)<0)return false;}
+    return true;});
+  a.sort(S.sort==='size'?(x,y)=>y.sizeGB-x.sizeGB:(x,y)=>x.name.localeCompare(y.name,'zh'));
+  return a;
+}
+function card(x){
+  const d=document.createElement('div');d.className='item';d.onclick=()=>location.href=url(x.path);
+  const m=document.createElement('div');m.className='m';
+  const t=document.createElement('div');t.className='t';t.textContent=x.name+(x.year?' ('+x.year+')':'');
+  const p=document.createElement('div');p.className='p';p.textContent=x.path;
+  m.append(t,p);
+  const meta=document.createElement('div');meta.className='meta';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=x.studio;
+  tag.style.color=ac(x.studio);tag.style.background=ac(x.studio)+'22';tag.style.border='1px solid '+ac(x.studio)+'44';
+  const sz=document.createElement('span');sz.className='sz';sz.textContent=fmt(x.sizeGB)+(x.files>1?' /'+x.files:'');
+  const b1=document.createElement('button');b1.className='btn';b1.textContent='打开';
+  b1.onclick=e=>{e.stopPropagation();location.href=url(x.path)};
+  const b2=document.createElement('button');b2.className='btn c';b2.textContent='复制路径';
+  b2.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(x.path).then(()=>{
+    b2.textContent='已复制';showToast();setTimeout(()=>b2.textContent='复制路径',1300)})};
+  meta.append(tag,sz,b1,b2);d.append(m,meta);return d;
+}
+function render(){
+  const a=filtered();document.getElementById('sc').textContent=a.length;
+  const list=document.getElementById('list');
+  document.getElementById('empty').style.display=a.length?'none':'block';
+  const f=document.createDocumentFragment();a.forEach(x=>f.appendChild(card(x)));
+  list.innerHTML='';list.appendChild(f);
+}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1300)}
+(function init(){
+  const tg=DATA.reduce((s,x)=>s+x.sizeGB,0);
+  document.getElementById('tc').textContent=DATA.length;
+  document.getElementById('tt').textContent=fmt(tg);
+  const ss={};DATA.forEach(x=>ss[x.studio]=1);
+  const sel=document.getElementById('studio');
+  Object.keys(ss).sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o)});
+  document.getElementById('q').oninput=e=>{S.q=e.target.value.trim();render()};
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');S.c=c.dataset.c;render()});
+  sel.onchange=e=>{S.st=e.target.value;render()};
+  document.getElementById('sort').onchange=e=>{S.sort=e.target.value;render()};
+  render();
+})();
+</script>
+</body>
+</html>
